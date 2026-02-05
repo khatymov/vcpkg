@@ -6,7 +6,11 @@ if (VCPKG_TARGET_IS_WINDOWS)
         FILENAME mip_sdk_protection_win32_${VERSION}.zip
         SHA512 f955a5f24db8ab349047a9ae537e8b00cfacff3871f22df7b33acb34c7ef6dfbcfdb4fcb3c5abc067b1c76b4b3c01d4af8daa4343589bac597da76cd51463ac5
     )
-    set(ARCH "amd64")
+    if (VCPKG_TARGET_ARCHITECTURE STREQUAL "x86")
+        set(ARCH x86)
+    elseif (VCPKG_TARGET_ARCHITECTURE STREQUAL "x64")
+        set(ARCH x86_64)
+    endif()
     set(MATCH_RULE PATTERN "*.dll" PATTERN "*.lib" PATTERN "*.exp")
 elseif(VCPKG_TARGET_IS_LINUX)
     vcpkg_download_distfile(ARCHIVE
@@ -48,7 +52,7 @@ elseif(VCPKG_TARGET_IS_ANDROID)
     elseif (VCPKG_TARGET_ARCHITECTURE STREQUAL "x64")
         set(ARCH x86_64)
     endif()
-    
+
     set(MATCH_RULE PATTERN "*.so")
 else()
     message(FATAL_ERROR "Unsupported system: mipsdk is not currently ported to VCPKG in ${VCPKG_CMAKE_SYSTEM_NAME}!")
