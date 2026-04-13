@@ -79,6 +79,12 @@ jobs:
                     proxy_ssl_name storage.googleapis.com;
                     proxy_ssl_server_name on;
                 }
+                location ^~ /repo/sourceware/ {
+                    proxy_pass https://sourceware.org/;
+                    proxy_set_header Host sourceware.org;
+                    proxy_ssl_name sourceware.org;
+                    proxy_ssl_server_name on;
+                }
             }
           NGINX
 
@@ -106,7 +112,7 @@ jobs:
       - name: Check vcpkg in classic mode
         run: |
             ./export/vcpkg --vcpkg-root=./export install --only-downloads nlohmann-json zlib mip-protection-sdk avro-cpp minio-cpp
-            # vcpkg install --only-downloads nlohmann-json zlib mip-protection-sdk avro-cpp minio-cpp
+            # vcpkg install --only-downloads nlohmann-json zlib mip-protection-sdk avro-cpp minio-cpp bzip2
             # vcpkg install argparse
         env:
             VCPKG_ROOT: ${{ github.workspace }}/export
@@ -119,7 +125,8 @@ jobs:
                 "dependencies": [
                     "nlohmann-json",
                     "argparse",
-                    "mip-protection-sdk"
+                    "mip-protection-sdk",
+                    "bzip2"
                 ]
             }
           JSON

@@ -13,11 +13,35 @@ if (VCPKG_TARGET_IS_WINDOWS)
     endif()
     set(MATCH_RULE PATTERN "*.dll" PATTERN "*.lib" PATTERN "*.exp")
 elseif(VCPKG_TARGET_IS_LINUX)
-    vcpkg_download_distfile(ARCHIVE
-        URLS "https://github.com/limarev/mipsdk-scraper/releases/download/mip-${VERSION}/mip_sdk_protection_ubuntu2404_${VERSION}.tar.gz"
-        FILENAME mip_sdk_protection_ubuntu2404_${VERSION}.tar.gz
-        SHA512 3c90b6051e11b4b3177e46f60d82f97387f572bfe0492925f85debbabd53a9f851486dabff446c1bbc9621d7456a8f2e5ff24092ec7337523ff3e0b4fc6a2bc3
-    )
+    if(EXISTS "/etc/os-release")
+        file(READ "/etc/os-release" OS_RELEASE_CONTENT)
+        string(REGEX MATCH "ID_LIKE=\"?[^\"]rhel[^\"]\"?" IS_RHEL "${OS_RELEASE_CONTENT}")
+        string(REGEX MATCH "VERSION_ID=\"([0-9]+)\"" VERSION_ID "${OS_RELEASE_CONTENT}")
+        if(IS_RHEL)
+            if(VERSION_ID STREQUAL "8")
+                vcpkg_download_distfile(ARCHIVE
+                    URLS "https://github.com/limarev/mipsdk-scraper/releases/download/mip-${VERSION}/mip_sdk_protection_rhel8_${VERSION}.tar.gz"
+                    FILENAME mip_sdk_protection_rhel8_${VERSION}.tar.gz
+                    SHA512 2f6c9c79697da592ab486751dd28cba63f63f2a14f8243ebcbf3411b0c214bd26c298dc99e5e224877203d7f2fc3a3adfea969deff128bf9c9b2c4c9d1b96443
+                )
+            elseif(VERSION_ID STREQUAL "9")
+                vcpkg_download_distfile(ARCHIVE
+                    URLS "https://github.com/limarev/mipsdk-scraper/releases/download/mip-${VERSION}/mip_sdk_protection_rhel9_${VERSION}.tar.gz"
+                    FILENAME mip_sdk_protection_rhel8_${VERSION}.tar.gz
+                    SHA512 todo_replace_with_actual_hash
+                )
+            else()
+                message(FATAL_ERROR "Unknown or unsupported version: ${VERSION_ID}")
+            endif()
+        else()
+            vcpkg_download_distfile(ARCHIVE
+                URLS "https://github.com/limarev/mipsdk-scraper/releases/download/mip-${VERSION}/mip_sdk_protection_ubuntu2404_${VERSION}.tar.gz"
+                FILENAME mip_sdk_protection_ubuntu2404_${VERSION}.tar.gz
+                SHA512 3c90b6051e11b4b3177e46f60d82f97387f572bfe0492925f85debbabd53a9f851486dabff446c1bbc9621d7456a8f2e5ff24092ec7337523ff3e0b4fc6a2bc3
+            )
+        endif()
+    endif()
+
     set(ARCH "x86_64")
     set(MATCH_RULE PATTERN "*.so")
 elseif(VCPKG_TARGET_IS_OSX)

@@ -76,6 +76,10 @@ elseif(_url MATCHES "^https://storage.googleapis.com")
   string(REPLACE "https://storage.googleapis.com"
                  "https://${_proxy}/repo/go/google_storage"
                  _url "${_url}")
+elseif(_url MATCHES "^https://sourceware.org")
+  string(REPLACE "https://sourceware.org"
+                 "https://${_proxy}/repo/sourceware"
+                 _url "${_url}")
 else()
   message(FATAL_ERROR "${_url} is not routed through the proxy")
 endif()

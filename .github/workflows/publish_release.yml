@@ -1,4 +1,4 @@
-name: Test proxy
+name: Publish release
 
 on:
   push:
